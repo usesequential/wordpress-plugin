@@ -103,6 +103,15 @@ final class Sequential_Analytics_Settings {
 			'sequential_analytics_main',
 			array( 'label_for' => 'sequential_analytics_skip_admins' )
 		);
+
+		add_settings_field(
+			'sequential_analytics_share_visitor_id',
+			__( 'Subdomains', 'sequential-analytics' ),
+			array( __CLASS__, 'render_share_visitor_id_field' ),
+			self::PAGE,
+			'sequential_analytics_main',
+			array( 'label_for' => 'sequential_analytics_share_visitor_id' )
+		);
 	}
 
 	/**
@@ -113,18 +122,32 @@ final class Sequential_Analytics_Settings {
 			return;
 		}
 
-		$content = sprintf(
+		wp_add_privacy_policy_content( __( 'Sequential', 'sequential-analytics' ), wp_kses_post( self::privacy_policy_content( Sequential_Analytics_Options::get() ) ) );
+	}
+
+	/**
+	 * The suggested privacy-policy text for these settings: the shared-cookie sentence only while the visitor id is
+	 * shared across the site's subdomains.
+	 *
+	 * @param array{key: string, api: string, release: string, skip_admins: bool, share_visitor_id: bool} $settings Saved settings.
+	 * @return string
+	 */
+	public static function privacy_policy_content( $settings ) {
+		$what = esc_html__( 'We use Sequential to record how visitors use this site and to replay those sessions. When you visit a page, your browser loads a script from cdn.usesequential.com and sends data about your visit, such as the pages you view and how you interact with them, to Sequential.', 'sequential-analytics' );
+		if ( ! empty( $settings['share_visitor_id'] ) ) {
+			$what .= ' ' . esc_html__( "Sequential keeps an anonymous visitor id in your browser, in a cookie whose name starts with __sq_id_, which this site's subdomains share, for up to 13 months.", 'sequential-analytics' );
+		}
+
+		return sprintf(
 			'<p class="privacy-policy-tutorial">%1$s</p><p>%2$s</p><p>%3$s</p>',
 			esc_html__( 'This site uses Sequential for session replay and product analytics. Change the suggested text to match the data your site sends.', 'sequential-analytics' ),
-			esc_html__( 'We use Sequential to record how visitors use this site and to replay those sessions. When you visit a page, your browser loads a script from cdn.usesequential.com and sends data about your visit, such as the pages you view and how you interact with them, to Sequential.', 'sequential-analytics' ),
+			$what,
 			sprintf(
 				/* translators: %s: link to the Sequential privacy features page. */
 				esc_html__( 'To learn how Sequential handles this data, see %s.', 'sequential-analytics' ),
 				'<a href="' . esc_url( 'https://www.usesequential.com/privacy-features' ) . '">' . esc_html__( 'Sequential privacy features', 'sequential-analytics' ) . '</a>'
 			)
 		);
-
-		wp_add_privacy_policy_content( __( 'Sequential', 'sequential-analytics' ), wp_kses_post( $content ) );
 	}
 
 	/**
@@ -162,7 +185,7 @@ final class Sequential_Analytics_Settings {
 	 * A rejected key or ingest host keeps the value saved before, and the page shows why.
 	 *
 	 * @param mixed $input Submitted values.
-	 * @return array{key: string, api: string, release: string, skip_admins: bool}
+	 * @return array{key: string, api: string, release: string, skip_admins: bool, share_visitor_id: bool}
 	 */
 	public static function sanitize( $input ) {
 		if ( null !== self::$last_output && $input === self::$last_output ) {
@@ -220,6 +243,8 @@ final class Sequential_Analytics_Settings {
 		}
 
 		$output['skip_admins'] = ! empty( $input['skip_admins'] );
+		// An unticked box is not submitted: off.
+		$output['share_visitor_id'] = ! empty( $input['share_visitor_id'] );
 
 		self::$last_output = $output;
 
@@ -354,6 +379,23 @@ final class Sequential_Analytics_Settings {
 			esc_attr( Sequential_Analytics_Options::OPTION ),
 			checked( $settings['skip_admins'], true, false ),
 			esc_html__( 'Do not add the tag for logged-in administrators', 'sequential-analytics' )
+		);
+	}
+
+	/**
+	 * Prints the subdomains toggle: one visitor id across the site's subdomains (ticked by default).
+	 */
+	public static function render_share_visitor_id_field() {
+		$settings = Sequential_Analytics_Options::get();
+		printf(
+			'<label for="sequential_analytics_share_visitor_id"><input type="checkbox" id="sequential_analytics_share_visitor_id" name="%1$s[share_visitor_id]" value="1" aria-describedby="sequential_analytics_share_visitor_id_help" %2$s /> %3$s</label>',
+			esc_attr( Sequential_Analytics_Options::OPTION ),
+			checked( $settings['share_visitor_id'], true, false ),
+			esc_html__( "Share one visitor id across this site's subdomains", 'sequential-analytics' )
+		);
+		printf(
+			'<p class="description" id="sequential_analytics_share_visitor_id_help">%s</p>',
+			esc_html__( "Sequential keeps each visitor's anonymous id in a cookie named __sq_id_ and a code for your project, on your site's own domain, so a visitor who moves between your subdomains counts as one person. Untick to keep a separate id on each subdomain. List the cookie with your analytics cookies.", 'sequential-analytics' )
 		);
 	}
 }

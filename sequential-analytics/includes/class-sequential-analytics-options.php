@@ -52,21 +52,25 @@ final class Sequential_Analytics_Options {
 	/**
 	 * Default values for every setting.
 	 *
-	 * @return array{key: string, api: string, release: string, skip_admins: bool}
+	 * share_visitor_id: one visitor id across the site's subdomains (the SDK's default). On by default, also for a site
+	 * that saved its settings before the setting existed (get() merges the stored values over these).
+	 *
+	 * @return array{key: string, api: string, release: string, skip_admins: bool, share_visitor_id: bool}
 	 */
 	public static function defaults() {
 		return array(
-			'key'         => '',
-			'api'         => self::DEFAULT_API,
-			'release'     => '',
-			'skip_admins' => true,
+			'key'              => '',
+			'api'              => self::DEFAULT_API,
+			'release'          => '',
+			'skip_admins'      => true,
+			'share_visitor_id' => true,
 		);
 	}
 
 	/**
 	 * The stored settings, merged over the defaults.
 	 *
-	 * @return array{key: string, api: string, release: string, skip_admins: bool}
+	 * @return array{key: string, api: string, release: string, skip_admins: bool, share_visitor_id: bool}
 	 */
 	public static function get() {
 		$stored = get_option( self::OPTION, array() );
@@ -75,10 +79,11 @@ final class Sequential_Analytics_Options {
 		}
 		$settings = array_merge( self::defaults(), array_intersect_key( $stored, self::defaults() ) );
 
-		$settings['key']         = (string) $settings['key'];
-		$settings['api']         = (string) $settings['api'];
-		$settings['release']     = (string) $settings['release'];
-		$settings['skip_admins'] = (bool) $settings['skip_admins'];
+		$settings['key']              = (string) $settings['key'];
+		$settings['api']              = (string) $settings['api'];
+		$settings['release']          = (string) $settings['release'];
+		$settings['skip_admins']      = (bool) $settings['skip_admins'];
+		$settings['share_visitor_id'] = (bool) $settings['share_visitor_id'];
 
 		return $settings;
 	}

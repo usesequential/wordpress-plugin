@@ -41,7 +41,7 @@ JS;
 	/**
 	 * The attributes for the SDK script tag, or null when the tag must not print.
 	 *
-	 * @param array{key: string, api: string, release: string, skip_admins: bool} $settings Saved settings.
+	 * @param array{key: string, api: string, release: string, skip_admins: bool, share_visitor_id: bool} $settings Saved settings.
 	 * @return array<string, string|bool>|null
 	 */
 	public static function sdk_attributes( $settings ) {
@@ -61,6 +61,10 @@ JS;
 		);
 		if ( '' !== $settings['release'] ) {
 			$attributes['data-release'] = $settings['release'];
+		}
+		// Unticked "Share one visitor id across this site's subdomains": a separate id on each subdomain.
+		if ( isset( $settings['share_visitor_id'] ) && ! $settings['share_visitor_id'] ) {
+			$attributes['data-cookie'] = 'off';
 		}
 
 		return $attributes;
