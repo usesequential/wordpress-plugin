@@ -3,7 +3,7 @@
  * Plugin Name:       Sequential – Session Replay & Product Analytics
  * Plugin URI:        https://www.usesequential.com/docs/install
  * Description:       Adds the Sequential tag to your site: session replay and product analytics for your WordPress site.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Sequential
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SEQUENTIAL_ANALYTICS_VERSION', '1.0.0' );
+define( 'SEQUENTIAL_ANALYTICS_VERSION', '1.1.0' );
 define( 'SEQUENTIAL_ANALYTICS_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-sequential-analytics-options.php';

@@ -4,7 +4,7 @@ Tags: session replay, analytics, product analytics, session recording, user beha
 Requires at least: 5.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ What the plugin does:
 * Prints the Sequential install snippet in the page head, with your saved settings.
 * Prints nothing until you save a valid project key.
 * Can skip the tag for logged-in administrators, so your own visits are not recorded. This is on by default.
+* Has a setting to share one visitor id across your site's subdomains. It is on by default. The Sequential SDK keeps the id in a first-party cookie named `__sq_id_` and a code for your project.
 
 What the plugin does not do:
 
@@ -95,10 +96,16 @@ Tell your visitors about Sequential in your site's privacy policy.
 
 == Changelog ==
 
+= 1.1.0 =
+* New setting: "Share one visitor id across this site's subdomains" (on by default, as the Sequential SDK does). Turn it off to give each subdomain its own visitor id.
+
 = 1.0.0 =
 * First release: Settings > Sequential page, and the Sequential tag in the page head.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Since 11 December 2026, the Sequential SDK shares one visitor id across your site's subdomains. Version 1.1.0 adds a setting to turn this off.
 
 = 1.0.0 =
 First release.
